@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Online Creations — WordPress Plugin Updates</title>
+  <meta name="description" content="Signed WordPress plugin updates from Online Creations.">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f2f6f3;
+      --surface: #ffffff;
+      --ink: #142822;
+      --secondary: #465d54;
+      --accent: #14634c;
+      --line: #cedbd4;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #101b17;
+        --surface: #172722;
+        --ink: #eff7f2;
+        --secondary: #b5c9bd;
+        --accent: #8ee0b9;
+        --line: #365047;
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font: 1rem/1.65 system-ui, sans-serif;
+    }
+
+    main {
+      width: min(100%, 54rem);
+      margin-inline: auto;
+      padding: clamp(2.5rem, 8vw, 6rem) clamp(1rem, 5vw, 3rem) 3rem;
+    }
+
+    header { border-block-start: 3px solid var(--accent); padding-block-start: 1.25rem; }
+    header a { font-weight: 650; }
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      max-inline-size: 19ch;
+      margin-block: .7rem 1rem;
+      font-size: clamp(2rem, 6vw, 4rem);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+
+    h2 { font-size: 1.25rem; line-height: 1.3; }
+    h3 { font-size: 1.1rem; line-height: 1.35; }
+    p { color: var(--secondary); max-inline-size: 60ch; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .15em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+    section { margin-block: clamp(2rem, 7vw, 3.75rem) 1.5rem; }
+
+    #catalog-status, .plugin {
+      margin-block-start: .8rem;
+      padding: 1.1rem clamp(.95rem, 3vw, 1.5rem);
+      border: 1px solid var(--line);
+      border-radius: .65rem;
+      background: var(--surface);
+      overflow-wrap: anywhere;
+    }
+
+    #catalog-status { max-inline-size: none; }
+    #plugins { margin: 0; padding-inline-start: 0; list-style: none; }
+    .plugin p { margin-block: .35rem .65rem; }
+    .version { font-variant-numeric: tabular-nums; }
+    .verification { border-inline-start: 2px solid var(--line); padding-inline-start: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <a href="https://online-creations.com/">Online Creations</a>
+      <h1>WordPress Plugin Updates</h1>
+      <p>Static update feeds for Online Creations WordPress plugins, with Ed25519-signed releases.</p>
+    </header>
+
+    <section aria-labelledby="releases-heading">
+      <h2 id="releases-heading">Stable releases</h2>
+      <p id="catalog-status" role="status">View the <a href="./catalog.json">plugin catalog (JSON)</a> for current release information.</p>
+      <ul id="plugins" role="list"></ul>
+    </section>
+
+    <p class="verification">The WordPress updater checks the ZIP against its SHA-256 digest and verifies the Ed25519 signature using the plugin’s public key before installing an update.</p>
+  </main>
+
+  <script>
+    const catalogStatus = document.getElementById('catalog-status');
+    const list = document.getElementById('plugins');
+
+    async function showReleases() {
+      const response = await fetch('./catalog.json');
+      if (!response.ok) throw new Error('Catalog request failed');
+
+      const catalog = await response.json();
+      if (catalog.schema_version !== 1 || catalog.host !== 'updates.online-creations.com'
+          || !catalog.plugins || typeof catalog.plugins !== 'object' || Array.isArray(catalog.plugins)) {
+        throw new Error('Invalid catalog');
+      }
+
+      const items = document.createDocumentFragment();
+      for (const [slug, plugin] of Object.entries(catalog.plugins)) {
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) continue;
+
+        const stable = plugin?.channels?.stable;
+        const version = typeof stable === 'string' ? stable : stable?.version;
+        if (typeof version !== 'string' || !/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(version)) continue;
+
+        const item = document.createElement('li');
+        item.className = 'plugin';
+
+        const name = document.createElement('h3');
+        name.textContent = typeof plugin.name === 'string' && plugin.name ? plugin.name : slug;
+
+        const release = document.createElement('p');
+        release.className = 'version';
+        release.textContent = 'Latest stable version ' + version;
+
+        const metadata = document.createElement('a');
+        metadata.href = './plugins/' + slug + '/metadata.json';
+        metadata.textContent = 'Release metadata (JSON)';
+
+        item.append(name, release, metadata);
+        items.append(item);
+      }
+
+      if (items.childElementCount === 0) {
+        catalogStatus.textContent = 'No stable releases have been published yet.';
+        return;
+      }
+
+      list.append(items);
+      catalogStatus.hidden = true;
+    }
+
+    showReleases().catch(() => {
+      catalogStatus.firstChild.textContent = 'The release list is temporarily unavailable. View the ';
+    });
+  </script>
+</body>
+</html>

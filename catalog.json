@@ -1,0 +1,25 @@
+{
+    "schema_version":  1,
+    "publisher":  "Online Creations",
+    "host":  "updates.online-creations.com",
+    "updated_at":  "2026-12-04T00:00:00Z",
+    "plugins":  {
+                    "privacy-first-heatmaps":  {
+                                                   "description":  "Self-hosted, aggregate-only click, tap, and scroll heatmaps for WordPress.",
+                                                   "channels":  {
+                                                                    "staging":  null,
+                                                                    "stable":  {
+                                                                                   "version":  "0.7.0",
+                                                                                   "last_updated":  "2026-12-04T00:00:00Z",
+                                                                                   "metadata_url":  "https://updates.online-creations.com/plugins/privacy-first-heatmaps/metadata.json",
+                                                                                   "public_key_b64":  "cm0I7mbrY5kTkiHhYMvFlmjYp82vPH7Im5BSNNxrm/4="
+                                                                               }
+                                                                },
+                                                   "slug":  "privacy-first-heatmaps",
+                                                   "name":  "Privacy First Heatmaps",
+                                                   "update_uri":  "https://updates.online-creations.com/plugins/privacy-first-heatmaps/",
+                                                   "metadata_url":  "https://updates.online-creations.com/plugins/privacy-first-heatmaps/metadata.json",
+                                                   "public_key_b64":  "cm0I7mbrY5kTkiHhYMvFlmjYp82vPH7Im5BSNNxrm/4="
+                                               }
+                }
+}
